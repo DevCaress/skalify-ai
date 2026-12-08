@@ -23,6 +23,8 @@ export class PianoVoice {
   private noise: AudioBufferSourceNode | null = null
   private started = false
   private released = false
+  /** Instante del reloj de audio en el que empieza a sonar la nota. */
+  private startTime = 0
 
   constructor(ctx: AudioContext, destination: AudioNode) {
     this.ctx = ctx
@@ -56,6 +58,7 @@ export class PianoVoice {
   start(pitch: number, velocity: number, time: number): void {
     if (this.started) return
     this.started = true
+    this.startTime = time
 
     const frequency = midiToFrequency(pitch)
     const normalized = Math.min(1, Math.max(0, velocity / 127))
@@ -86,6 +89,22 @@ export class PianoVoice {
     if (!this.started || this.released) return
     this.released = true
     const t = time ?? this.ctx.currentTime
+
+    if (t <= this.startTime) {
+      // La nota aún no ha sonado (estaba programada con antelación):
+      // se cancela por completo para que no suene.
+      try {
+        this.amplitude.gain.cancelScheduledValues(0)
+        this.amplitude.gain.setValueAtTime(0, t)
+        this.carrier.stop(t)
+        this.modulator.stop(t)
+        this.noise?.stop(t)
+      } catch {
+        /* el nodo ya está parado */
+      }
+      return
+    }
+
     const gain = this.amplitude.gain
     try {
       gain.cancelScheduledValues(t)

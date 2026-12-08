@@ -36,16 +36,16 @@ onMounted(() => {
     <main>
       <section class="stage">
         <Hud />
-        <div class="canvas-wrap">
-          <GameCanvas />
-        </div>
-        <OnScreenKeyboard />
         <p class="legend">
           <span class="dot right"></span> mano derecha
           <span class="dot left"></span> mano izquierda
           <span class="dot hit"></span> acertada
           <span class="dot miss"></span> fallada
         </p>
+        <div class="canvas-wrap">
+          <GameCanvas />
+        </div>
+        <OnScreenKeyboard />
       </section>
 
       <aside>
@@ -204,10 +204,12 @@ main {
   flex-direction: column;
   gap: 12px;
   position: relative;
+  height: min(78vh, 760px);
 }
 
 .canvas-wrap {
-  height: 460px;
+  flex: 1;
+  min-height: 280px;
 }
 
 aside {

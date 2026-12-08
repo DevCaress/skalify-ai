@@ -1,47 +1,36 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useGameStore } from '@/stores/game'
-import { isBlackKey, noteName } from '@/engine/notes'
+import { computeKeyLayout } from '@/render/key-layout'
+import { noteName } from '@/engine/notes'
 
 const game = useGameStore()
 
-interface Key {
-  pitch: number
-  black: boolean
-  /** Porcentaje de la izquierda (para las blancas) o del centro (para las negras). */
-  left: number
-  width: number
-}
+const rootRef = ref<HTMLDivElement | null>(null)
+const width = ref(0)
+let observer: ResizeObserver | null = null
 
 const range = computed(() => game.prepared?.range ?? { lowMidi: 48, highMidi: 84 })
 
-const keys = computed<Key[]>(() => {
-  const { lowMidi, highMidi } = range.value
-  const whites: number[] = []
-  for (let pitch = lowMidi; pitch <= highMidi; pitch++) {
-    if (!isBlackKey(pitch)) whites.push(pitch)
-  }
-  if (whites.length === 0) return []
-
-  const whiteWidth = 100 / whites.length
-  const blackWidth = whiteWidth * 0.62
-  const result: Key[] = []
-  let whiteIndex = 0
-
-  for (let pitch = lowMidi; pitch <= highMidi; pitch++) {
-    if (!isBlackKey(pitch)) {
-      result.push({ pitch, black: false, left: whiteIndex * whiteWidth, width: whiteWidth })
-      whiteIndex += 1
-    } else {
-      // La tecla negra se apoya en el borde derecho de la tecla blanca anterior.
-      const left = whiteIndex * whiteWidth - blackWidth / 2
-      result.push({ pitch, black: true, left, width: blackWidth })
-    }
-  }
-  return result
-})
+/** La misma geometría que usa el lienzo: cada nota cae sobre su tecla. */
+const layout = computed(() => computeKeyLayout(range.value.lowMidi, range.value.highMidi, width.value))
 
 const expectedPitch = computed(() => game.visibleNotes[game.cursor]?.pitch ?? null)
+
+function measure(): void {
+  if (!rootRef.value) return
+  width.value = rootRef.value.getBoundingClientRect().width
+}
+
+onMounted(() => {
+  measure()
+  observer = new ResizeObserver(() => measure())
+  if (rootRef.value) observer.observe(rootRef.value)
+})
+
+onBeforeUnmount(() => {
+  observer?.disconnect()
+})
 
 function press(pitch: number): void {
   game.handleMidiEvent({ type: 'noteon', note: pitch, velocity: 100, time: performance.now() })
@@ -53,9 +42,9 @@ function release(pitch: number): void {
 </script>
 
 <template>
-  <div class="keyboard">
+  <div ref="rootRef" class="keyboard">
     <div
-      v-for="key in keys"
+      v-for="key in layout.keys"
       :key="key.pitch"
       class="key"
       :class="{
@@ -63,14 +52,14 @@ function release(pitch: number): void {
         held: game.session.held.has(key.pitch),
         expected: expectedPitch === key.pitch,
       }"
-      :style="{ left: `${key.left}%`, width: `${key.width}%` }"
+      :style="{ left: `${key.x}px`, width: `${key.width}px` }"
       :title="noteName(key.pitch)"
       @pointerdown.prevent="press(key.pitch)"
       @pointerup="release(key.pitch)"
       @pointerleave="release(key.pitch)"
       @pointercancel="release(key.pitch)"
     >
-      <span v-if="!key.black" class="label">{{ noteName(key.pitch) }}</span>
+      <span v-if="!key.black && key.width > 26" class="label">{{ noteName(key.pitch) }}</span>
     </div>
   </div>
 </template>
@@ -78,12 +67,11 @@ function release(pitch: number): void {
 <style scoped>
 .keyboard {
   position: relative;
-  height: 96px;
+  height: 124px;
   width: 100%;
-  border-radius: 10px;
   overflow: hidden;
   background: #05060c;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   user-select: none;
   touch-action: none;
 }
@@ -93,6 +81,7 @@ function release(pitch: number): void {
   top: 0;
   height: 100%;
   border: 1px solid #0b0d16;
+  border-radius: 0 0 4px 4px;
   cursor: pointer;
   display: flex;
   align-items: flex-end;
@@ -102,7 +91,6 @@ function release(pitch: number): void {
   color: #7b829c;
 }
 
-.key.white,
 .key:not(.black) {
   background: #e9ecf5;
 }
@@ -112,6 +100,7 @@ function release(pitch: number): void {
   z-index: 2;
   background: #232742;
   color: #8f97b8;
+  border-radius: 0 0 3px 3px;
 }
 
 .key.held:not(.black) {
@@ -123,7 +112,7 @@ function release(pitch: number): void {
 }
 
 .key.expected {
-  box-shadow: inset 0 -4px 0 #fde68a;
+  box-shadow: inset 0 -5px 0 #fde68a;
 }
 
 .key.expected:not(.black) {

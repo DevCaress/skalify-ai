@@ -1,10 +1,9 @@
-import { HIT_LINE_X, KEYBOARD_STRIP_W } from '@/engine/constants'
+import { computeKeyLayout, type KeyLayout } from './key-layout'
 
 export interface LayoutOptions {
   width: number
   height: number
   pxPerSecond: number
-  pxPerSemitone: number
   lowMidi: number
   highMidi: number
 }
@@ -13,54 +12,35 @@ export interface Layout {
   width: number
   height: number
   pxPerSecond: number
-  pxPerSemitone: number
-  lowMidi: number
-  highMidi: number
-  laneTop: number
-  laneHeight: number
-  hitLineX: number
-  /** Posición horizontal de un instante de la canción. */
-  x(songTime: number, currentTime: number): number
-  /** Posición vertical de un tono. */
-  y(pitch: number): number
+  keyLayout: KeyLayout
+  /** Línea de golpeo: el borde inferior del lienzo, justo sobre el piano. */
+  hitLineY: number
+  /** Posición horizontal de un tono (la tecla que le corresponde). */
+  x(pitch: number): number
+  /** Posición vertical de un instante de la canción. */
+  y(songTime: number, currentTime: number): number
 }
 
+/**
+ * Disposición vertical: las notas caen desde arriba y el piano está abajo.
+ * El eje X es el tono (heredado del teclado) y el eje Y es el tiempo.
+ */
 export function createLayout(options: LayoutOptions): Layout {
-  const { width, height, pxPerSecond, pxPerSemitone, lowMidi, highMidi } = options
-  const laneTop = 0
-  const laneHeight = height
+  const { width, height, pxPerSecond, lowMidi, highMidi } = options
+  const keyLayout = computeKeyLayout(lowMidi, highMidi, width)
+  const hitLineY = height - 2
+
   return {
     width,
     height,
     pxPerSecond,
-    pxPerSemitone,
-    lowMidi,
-    highMidi,
-    laneTop,
-    laneHeight,
-    hitLineX: HIT_LINE_X,
-    x(songTime, currentTime) {
-      return HIT_LINE_X + (songTime - currentTime) * pxPerSecond
+    keyLayout,
+    hitLineY,
+    x(pitch) {
+      return keyLayout.byPitch.get(pitch)?.center ?? width / 2
     },
-    y(pitch) {
-      const semitones = highMidi - pitch
-      return laneTop + semitones * pxPerSemitone + pxPerSemitone / 2
+    y(songTime, currentTime) {
+      return hitLineY - (songTime - currentTime) * pxPerSecond
     },
   }
 }
-
-/** Ajusta el alto por semitona para que el rango quepa en la pantalla. */
-export function fitPxPerSemitone(
-  height: number,
-  lowMidi: number,
-  highMidi: number,
-  desired: number,
-  min: number,
-  max: number,
-): number {
-  const semitones = highMidi - lowMidi + 1
-  const fitting = height / semitones
-  return Math.max(min, Math.min(max, Math.min(desired, fitting)))
-}
-
-export { KEYBOARD_STRIP_W }

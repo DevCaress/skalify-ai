@@ -163,6 +163,7 @@ export const useGameStore = defineStore('game', () => {
     const audioNow = ctx.currentTime
     metronome.schedule(audioNow + 0.05, bpm, COUNT_IN_BEATS)
     metronome.reset()
+    metronome.skip(COUNT_IN_BEATS)
 
     // Canción de referencia: se programa por ventanas desde el reloj de la
     // canción, así se detiene junto con el juego cuando espera al jugador.
@@ -210,6 +211,9 @@ export const useGameStore = defineStore('game', () => {
 
   function handleMidiEvent(event: MidiEvent): void {
     if (event.type === 'noteon') {
+      // Nota repetida: algunos pianos envían dos note-on por pulsación.
+      // Si el tono ya está pulsado, se ignora el segundo.
+      if (session.held.has(event.note)) return
       playUserNote(event.note, event.velocity)
       const songTime = clock.songTime(event.time)
       const wallSongTime = clock.wallSongTime(event.time)
@@ -226,20 +230,28 @@ export const useGameStore = defineStore('game', () => {
       session.handleNoteOff(event.note)
     } else if (event.type === 'cc' && event.controller === 64) {
       // Pedal de sustain: solo afecta al audio.
-      if (event.value >= 64) sustainPedal = true
-      else sustainPedal = false
+      if (event.value >= 64) {
+        sustainPedal = true
+      } else if (sustainPedal) {
+        sustainPedal = false
+        for (const voice of voices.values()) voice.release()
+        voices.clear()
+      }
     }
   }
 
   function playUserNote(pitch: number, velocity: number): void {
     const ctx = audio.ctx
     if (!ctx || !audio.musicGain) return
+    // La referencia no debe sonar ese tono a la vez que el usuario.
+    songPlayer?.setHeld(pitch, true)
     const voice = new PianoVoice(ctx, audio.musicGain)
     voice.start(pitch, velocity, ctx.currentTime)
     voices.set(pitch, voice)
   }
 
   function releaseUserNote(pitch: number): void {
+    songPlayer?.setHeld(pitch, false)
     const voice = voices.get(pitch)
     if (!voice) return
     if (sustainPedal) return
@@ -265,10 +277,17 @@ export const useGameStore = defineStore('game', () => {
     session.update(songTime, performance.now())
 
     // La música de referencia y el simulador siguen al reloj de la canción.
-    songPlayer?.update(clock.songTime())
-    if (settings.metronome) metronome?.update(clock.songTime(), (chart.value?.bpm ?? 72) * settings.rate)
-    const simulated = midi.get('simulated')
-    if (simulated instanceof SimulatedSource) simulated.update(clock.songTime())
+    // La nota que espera el usuario se le deja a él, para que no suene doble.
+    // Durante la cuenta atrás no se programa nada: el reloj aún no ha salido.
+    if (session.state !== 'countingIn') {
+      songPlayer?.setExpected(session.expected?.id ?? null)
+      songPlayer?.update(clock.songTime())
+      if (settings.metronome) {
+        metronome?.update(clock.songTime(), (chart.value?.bpm ?? 72) * settings.rate)
+      }
+      const simulated = midi.get('simulated')
+      if (simulated instanceof SimulatedSource) simulated.update(clock.songTime())
+    }
     if (gameState.value === 'countingIn') {
       countInRemaining.value = Math.max(0, session.countInUntil - performance.now())
     }

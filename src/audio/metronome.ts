@@ -32,6 +32,11 @@ export class Metronome {
     this.nextBeat = 0
   }
 
+  /** Salta pulsos, para empezar tras la cuenta atrás. */
+  skip(beats: number): void {
+    this.nextBeat += beats
+  }
+
   /**
    * Programa clics desde `startTime` hasta `endTime` (reloj de audio).
    * Se usa para el metrónomo de la calibración, que es independiente del

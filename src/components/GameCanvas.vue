@@ -2,13 +2,8 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useGameStore } from '@/stores/game'
 import { useSettingsStore } from '@/stores/settings'
-import { createLayout, fitPxPerSemitone } from '@/render/layout'
+import { createLayout } from '@/render/layout'
 import { renderRoll } from '@/render/roll-renderer'
-import {
-  DEFAULT_PX_PER_SEMITONE,
-  MAX_PX_PER_SEMITONE,
-  MIN_PX_PER_SEMITONE,
-} from '@/engine/constants'
 
 const game = useGameStore()
 const settings = useSettingsStore()
@@ -46,20 +41,10 @@ function draw(): void {
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
 
-  const pxPerSemitone = fitPxPerSemitone(
-    size.value.height,
-    range.value.lowMidi,
-    range.value.highMidi,
-    DEFAULT_PX_PER_SEMITONE,
-    MIN_PX_PER_SEMITONE,
-    MAX_PX_PER_SEMITONE,
-  )
-
   const layout = createLayout({
     width: size.value.width,
     height: size.value.height,
     pxPerSecond: settings.pxPerSecond,
-    pxPerSemitone,
     lowMidi: range.value.lowMidi,
     highMidi: range.value.highMidi,
   })
