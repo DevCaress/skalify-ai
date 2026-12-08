@@ -1,0 +1,332 @@
+<script setup lang="ts">
+import { onMounted } from 'vue'
+import { useGameStore } from '@/stores/game'
+import { useSettingsStore } from '@/stores/settings'
+import GameCanvas from '@/components/GameCanvas.vue'
+import Hud from '@/components/Hud.vue'
+import OnScreenKeyboard from '@/components/OnScreenKeyboard.vue'
+import MidiSettings from '@/components/MidiSettings.vue'
+import SongSelector from '@/components/SongSelector.vue'
+import CalibrationPanel from '@/components/CalibrationPanel.vue'
+import { MAX_LOOKAHEAD_MS, MAX_OCTAVE_TOLERANCE } from '@/engine/constants'
+
+const game = useGameStore()
+const settings = useSettingsStore()
+
+onMounted(() => {
+  game.init()
+})
+</script>
+
+<template>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="logo">♪</span>
+        <div>
+          <h1>piano-cs</h1>
+          <p>Aprende a tocar con tu piano MIDI</p>
+        </div>
+      </div>
+      <button class="primary start" @click="game.start()">
+        {{ game.gameState === 'waiting' || game.gameState === 'hit' ? 'Reiniciar' : 'Empezar' }}
+      </button>
+    </header>
+
+    <main>
+      <section class="stage">
+        <Hud />
+        <div class="canvas-wrap">
+          <GameCanvas />
+        </div>
+        <OnScreenKeyboard />
+        <p class="legend">
+          <span class="dot right"></span> mano derecha
+          <span class="dot left"></span> mano izquierda
+          <span class="dot hit"></span> acertada
+          <span class="dot miss"></span> fallada
+        </p>
+      </section>
+
+      <aside>
+        <SongSelector />
+        <MidiSettings />
+        <CalibrationPanel />
+
+        <div class="panel">
+          <h3>Juego</h3>
+
+          <label class="field">
+            <span>
+              Adelanto de la nota siguiente
+              <em>{{ settings.lookaheadMs }} ms</em>
+            </span>
+            <input
+              type="range"
+              min="0"
+              :max="MAX_LOOKAHEAD_MS"
+              step="50"
+              :value="settings.lookaheadMs"
+              @input="
+                settings.lookaheadMs = Number(($event.target as HTMLInputElement).value);
+                game.applyFilter()
+              "
+            />
+          </label>
+
+          <label class="field">
+            <span>
+              Tolerancia de octava
+              <em>{{ settings.octaveTolerance }} semitonos</em>
+            </span>
+            <input
+              type="range"
+              min="0"
+              :max="MAX_OCTAVE_TOLERANCE"
+              step="1"
+              :value="settings.octaveTolerance"
+              @input="
+                settings.octaveTolerance = Number(($event.target as HTMLInputElement).value);
+                game.applyFilter()
+              "
+            />
+          </label>
+
+          <label class="check">
+            <input v-model="settings.metronome" type="checkbox" />
+            <span>Metrónomo</span>
+          </label>
+
+          <label class="check">
+            <input v-model="settings.showReference" type="checkbox" />
+            <span>Audio de referencia</span>
+          </label>
+
+          <label class="check">
+            <input
+              type="checkbox"
+              :checked="settings.strictExtras"
+              @change="
+                settings.strictExtras = ($event.target as HTMLInputElement).checked;
+                game.applyFilter()
+              "
+            />
+            <span>Penalizar notas extra</span>
+          </label>
+
+          <label class="field">
+            <span>
+              Avanza tras
+              <em>{{ settings.autoAdvanceAfterMs === null ? 'nunca' : `${settings.autoAdvanceAfterMs / 1000} s` }}</em>
+            </span>
+            <input
+              type="range"
+              min="0"
+              max="6"
+              step="1"
+              :value="settings.autoAdvanceAfterMs === null ? 6 : settings.autoAdvanceAfterMs / 1000"
+              @input="
+                const seconds = Number(($event.target as HTMLInputElement).value);
+                settings.autoAdvanceAfterMs = seconds >= 6 ? null : seconds * 1000;
+                game.applyFilter()
+              "
+            />
+          </label>
+          <p class="hint">
+            Por defecto el juego <strong>espera indefinidamente</strong> a que toques la nota
+            correcta. Una nota incorrecta se pone en rojo y no desbloquea el avance.
+          </p>
+        </div>
+      </aside>
+    </main>
+  </div>
+</template>
+
+<style scoped>
+.app {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px 20px 40px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #8b7cff, #2dd4bf);
+  color: #0b0d16;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+h1 {
+  margin: 0;
+  font-size: 19px;
+  letter-spacing: -0.01em;
+}
+
+.brand p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  position: relative;
+}
+
+.canvas-wrap {
+  height: 460px;
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.panel h3 {
+  margin: 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13px;
+}
+
+.field span {
+  display: flex;
+  justify-content: space-between;
+  color: #cbd5f5;
+}
+
+.field em {
+  font-style: normal;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+input[type='range'] {
+  width: 100%;
+  accent-color: #8b7cff;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #cbd5f5;
+}
+
+.hint {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.hint strong {
+  color: #cbd5f5;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  margin-left: 10px;
+}
+
+.dot:first-child {
+  margin-left: 0;
+}
+
+.dot.right {
+  background: #8b7cff;
+}
+
+.dot.left {
+  background: #2dd4bf;
+}
+
+.dot.hit {
+  background: #22c55e;
+}
+
+.dot.miss {
+  background: #ef4444;
+}
+
+button.primary {
+  padding: 9px 20px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #8b7cff, #6366f1);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
+}
+
+button.primary:hover {
+  filter: brightness(1.08);
+}
+</style>
