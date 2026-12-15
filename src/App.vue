@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useGameStore } from '@/stores/game'
 import { useSettingsStore } from '@/stores/settings'
 import GameCanvas from '@/components/GameCanvas.vue'
 import Hud from '@/components/Hud.vue'
+import LibraryView from '@/components/LibraryView.vue'
 import OnScreenKeyboard from '@/components/OnScreenKeyboard.vue'
 import MidiSettings from '@/components/MidiSettings.vue'
 import SongSelector from '@/components/SongSelector.vue'
@@ -13,9 +14,23 @@ import { MAX_LOOKAHEAD_MS, MAX_OCTAVE_TOLERANCE } from '@/engine/constants'
 const game = useGameStore()
 const settings = useSettingsStore()
 
+/** Vista activa: la biblioteca (elegir categoría y pieza) o el juego. */
+const view = ref<'library' | 'game'>('library')
+
 onMounted(() => {
   game.init()
 })
+
+function openSong(id: string): void {
+  game.stop()
+  game.loadSong(id)
+  view.value = 'game'
+}
+
+function showLibrary(): void {
+  game.stop()
+  view.value = 'library'
+}
 </script>
 
 <template>
@@ -28,12 +43,17 @@ onMounted(() => {
           <p>Aprende a tocar con tu piano MIDI</p>
         </div>
       </div>
-      <button class="primary start" @click="game.start()">
-        {{ game.gameState === 'waiting' || game.gameState === 'hit' ? 'Reiniciar' : 'Empezar' }}
-      </button>
+      <div v-if="view === 'game'" class="actions">
+        <button class="ghost" @click="showLibrary">Biblioteca</button>
+        <button class="primary start" @click="game.start()">
+          {{ game.gameState === 'waiting' || game.gameState === 'hit' ? 'Reiniciar' : 'Empezar' }}
+        </button>
+      </div>
     </header>
 
-    <main>
+    <LibraryView v-if="view === 'library'" @open="openSong" />
+
+    <main v-else>
       <section class="stage">
         <Hud />
         <p class="legend">
@@ -330,5 +350,25 @@ button.primary {
 
 button.primary:hover {
   filter: brightness(1.08);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+button.ghost {
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: #cbd5f5;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button.ghost:hover {
+  border-color: rgba(255, 255, 255, 0.3);
 }
 </style>
