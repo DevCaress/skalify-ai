@@ -49,7 +49,7 @@ function release(pitch: number): void {
       class="key"
       :class="{
         black: key.black,
-        held: game.session.held.has(key.pitch),
+        held: game.heldPitches.includes(key.pitch),
         expected: expectedPitch === key.pitch,
       }"
       :style="{ left: `${key.x}px`, width: `${key.width}px` }"

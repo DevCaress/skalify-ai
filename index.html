@@ -2,8 +2,30 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>piano-cs — Aprende a tocar</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>piano-cs — Aprende a tocar el piano con tu piano MIDI</title>
+    <meta
+      name="description"
+      content="App web para aprender a tocar el piano: las notas caen hacia la línea de golpeo y el juego no avanza hasta que tocas la tecla correcta. Conecta tu piano MIDI."
+    />
+    <meta name="theme-color" content="#080a12" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+
+    <!--
+      Open Graph: cuando exista el dominio de despliegue, hay que convertir
+      `og:image` y `og:url` en URLs absolutas (los buscadores no resuelven rutas
+      relativas).
+    -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content="piano-cs" />
+    <meta property="og:title" content="piano-cs — Aprende a tocar el piano con tu piano MIDI" />
+    <meta
+      property="og:description"
+      content="Las notas caen hacia la línea de golpeo y el juego no avanza hasta que tocas la tecla correcta."
+    />
+    <meta property="og:image" content="%BASE_URL%promo/stills/04-aciertos.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="app"></div>

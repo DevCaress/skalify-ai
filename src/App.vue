@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { useGameStore } from '@/stores/game'
 import { useSettingsStore } from '@/stores/settings'
 import GameCanvas from '@/components/GameCanvas.vue'
 import Hud from '@/components/Hud.vue'
+import LandingView from '@/components/LandingView.vue'
 import LibraryView from '@/components/LibraryView.vue'
 import OnScreenKeyboard from '@/components/OnScreenKeyboard.vue'
 import MidiSettings from '@/components/MidiSettings.vue'
@@ -14,44 +15,105 @@ import { MAX_LOOKAHEAD_MS, MAX_OCTAVE_TOLERANCE } from '@/engine/constants'
 const game = useGameStore()
 const settings = useSettingsStore()
 
-/** Vista activa: la biblioteca (elegir categoría y pieza) o el juego. */
-const view = ref<'library' | 'game'>('library')
+/** Vista activa: la landing, la biblioteca (elegir categoría y pieza) o el juego. */
+type View = 'landing' | 'library' | 'game'
+const view = ref<View>('landing')
+
+/** Hash de cada vista, para poder enlazarlas y para que funcione el botón atrás. */
+const HASHES: Record<Exclude<View, 'landing'>, string> = {
+  library: 'biblioteca',
+  game: 'juego',
+}
+
+/**
+ * El motor (MIDI, audio y chart) se inicializa la primera vez que se entra en la
+ * biblioteca o en el juego. En la landing no tiene sentido pedir permiso MIDI
+ * ni intentar conectar el puente local antes de que el usuario pulse nada.
+ */
+let initialized = false
+function ensureInit(): void {
+  if (initialized || view.value === 'landing') return
+  initialized = true
+  game.init()
+}
+
+function viewFromUrl(): View {
+  const hash = window.location.hash.replace(/^#\/?/, '')
+  if (hash === HASHES.library) return 'library'
+  if (hash === HASHES.game) return 'game'
+  return 'landing'
+}
+
+function syncFromUrl(): void {
+  const next = viewFromUrl()
+  // Si se sale del juego con el botón atrás, la partida no debe seguir sonando.
+  if (view.value === 'game' && next !== 'game') game.stop()
+  view.value = next
+  ensureInit()
+}
+
+function go(next: View): void {
+  if (next !== view.value) {
+    const { pathname, search } = window.location
+    const url = next === 'landing' ? `${pathname}${search}` : `${pathname}${search}#${HASHES[next]}`
+    window.history.pushState(null, '', url)
+    view.value = next
+    window.scrollTo(0, 0)
+  }
+  ensureInit()
+}
 
 onMounted(() => {
-  game.init()
+  syncFromUrl()
+  window.addEventListener('popstate', syncFromUrl)
+  window.addEventListener('hashchange', syncFromUrl)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('popstate', syncFromUrl)
+  window.removeEventListener('hashchange', syncFromUrl)
 })
 
 function openSong(id: string): void {
   game.stop()
   game.loadSong(id)
-  view.value = 'game'
+  go('game')
 }
 
 function showLibrary(): void {
   game.stop()
-  view.value = 'library'
+  go('library')
+}
+
+function showLanding(): void {
+  game.stop()
+  go('landing')
 }
 </script>
 
 <template>
   <div class="app">
-    <header>
+    <header v-if="view !== 'landing'">
       <div class="brand">
-        <span class="logo">♪</span>
+        <button class="logo" type="button" aria-label="Ir al inicio de piano-cs" @click="showLanding">♪</button>
         <div>
-          <h1>piano-cs</h1>
+          <h1><button type="button" class="home" @click="showLanding">piano-cs</button></h1>
           <p>Aprende a tocar con tu piano MIDI</p>
         </div>
       </div>
-      <div v-if="view === 'game'" class="actions">
-        <button class="ghost" @click="showLibrary">Biblioteca</button>
-        <button class="primary start" @click="game.start()">
-          {{ game.gameState === 'waiting' || game.gameState === 'hit' ? 'Reiniciar' : 'Empezar' }}
-        </button>
+      <div class="actions">
+        <button v-if="view === 'library'" class="ghost" @click="showLanding">Inicio</button>
+        <template v-else>
+          <button class="ghost" @click="showLibrary">Biblioteca</button>
+          <button class="primary start" @click="game.start()">
+            {{ game.gameState === 'waiting' || game.gameState === 'hit' ? 'Reiniciar' : 'Empezar' }}
+          </button>
+        </template>
       </div>
     </header>
 
-    <LibraryView v-if="view === 'library'" @open="openSong" />
+    <LandingView v-if="view === 'landing'" @enter="showLibrary" />
+    <LibraryView v-else-if="view === 'library'" @open="openSong" />
 
     <main v-else>
       <section class="stage">
@@ -182,9 +244,28 @@ header {
   gap: 12px;
 }
 
+/* La marca vuelve a la landing: el logo y el nombre son botones, pero se ven
+   igual que antes. La especificidad baja de `:where` deja ganar a `.logo`. */
+:where(.brand) button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+:where(.brand) button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .logo {
   display: grid;
   place-items: center;
+  flex: none;
   width: 40px;
   height: 40px;
   border-radius: 12px;
@@ -336,21 +417,6 @@ input[type='range'] {
   background: #ef4444;
 }
 
-button.primary {
-  padding: 9px 20px;
-  border-radius: 10px;
-  border: none;
-  background: linear-gradient(135deg, #8b7cff, #6366f1);
-  color: #fff;
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-  box-shadow: 0 6px 20px rgba(99, 102, 241, 0.35);
-}
-
-button.primary:hover {
-  filter: brightness(1.08);
-}
 
 .actions {
   display: flex;

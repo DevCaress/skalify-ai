@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>piano-cs — Aprende a tocar el piano con tu piano MIDI</title>
+    <meta
+      name="description"
+      content="App web para aprender a tocar el piano: las notas caen hacia la línea de golpeo y el juego no avanza hasta que tocas la tecla correcta. Conecta tu piano MIDI y empieza con Für Elise."
+    />
+    <meta name="theme-color" content="#080a12" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="piano-cs — Aprende a tocar el piano con tu piano MIDI" />
+    <meta
+      property="og:description"
+      content="Las notas caen y el juego no avanza hasta que tocas la tecla correcta. Acierta: verde y avanza. Falla: rojo y te espera."
+    />
+    <meta property="og:image" content="assets/04-aciertos.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b7cff'/%3E%3Cstop offset='1' stop-color='%232dd4bf'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath fill='%230b0d16' d='M30 14v26.6a9 9 0 1 0 5 8.1V22h10v-8H30z'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+
+    <header class="site-header">
+      <div class="container nav">
+        <a class="brand" href="#" aria-label="piano-cs, inicio">
+          <span class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>piano-cs</strong>
+            <small>Aprende a tocar con tu piano MIDI</small>
+          </span>
+        </a>
+
+        <nav aria-label="Principal">
+          <a href="#como-se-juega">Cómo se juega</a>
+          <a href="#pruebalo">Pruébalo</a>
+          <a href="#caracteristicas">Características</a>
+          <a href="#midi">MIDI</a>
+          <a href="#repertorio">Repertorio</a>
+        </nav>
+
+        <!-- Los enlaces a la app apuntan a la raíz del proyecto. Si despliegas la
+             landing aparte, cambia estos href por la URL pública de la app. -->
+        <a class="btn primary small" href="../">Abrir la app</a>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <!-- Portada -->
+      <section class="hero">
+        <div class="bars" aria-hidden="true">
+          <span class="t" style="--x: 4%; --w: 44px; --h: 120px; --dur: 15s; --delay: -3s"></span>
+          <span class="a" style="--x: 11%; --w: 34px; --h: 80px; --dur: 19s; --delay: -11s"></span>
+          <span class="g" style="--x: 19%; --w: 52px; --h: 150px; --dur: 13s; --delay: -7s"></span>
+          <span class="t" style="--x: 27%; --w: 38px; --h: 96px; --dur: 17s; --delay: -1s"></span>
+          <span class="a" style="--x: 35%; --w: 46px; --h: 132px; --dur: 14s; --delay: -9s"></span>
+          <span class="t" style="--x: 44%; --w: 30px; --h: 72px; --dur: 20s; --delay: -14s"></span>
+          <span class="g" style="--x: 53%; --w: 48px; --h: 140px; --dur: 16s; --delay: -5s"></span>
+          <span class="a" style="--x: 61%; --w: 36px; --h: 88px; --dur: 18s; --delay: -12s"></span>
+          <span class="t" style="--x: 69%; --w: 54px; --h: 160px; --dur: 12s; --delay: -4s"></span>
+          <span class="a" style="--x: 77%; --w: 40px; --h: 104px; --dur: 17s; --delay: -8s"></span>
+          <span class="g" style="--x: 84%; --w: 32px; --h: 76px; --dur: 21s; --delay: -16s"></span>
+          <span class="t" style="--x: 90%; --w: 50px; --h: 144px; --dur: 14s; --delay: -2s"></span>
+          <span class="a" style="--x: 95%; --w: 36px; --h: 92px; --dur: 18s; --delay: -10s"></span>
+        </div>
+
+        <div class="container">
+          <p class="eyebrow">App web · MIDI · Sin instalación</p>
+          <h1>Aprende a tocar el piano con tu <span class="grad">piano MIDI</span></h1>
+          <p class="lead">
+            Las notas caen hacia la línea de golpeo y
+            <strong>el juego no avanza hasta que tocas la tecla correcta</strong>. Si aciertas,
+            verde y sigues; si fallas, rojo y te espera.
+          </p>
+
+          <div class="cta">
+            <a class="btn primary" href="../">Empezar a tocar</a>
+            <a class="btn ghost" href="#pruebalo">Probar sin piano</a>
+          </div>
+
+          <ul class="chips">
+            <li>Für Elise · Beethoven</li>
+            <li>905 notas</li>
+            <li>Progreso guardado en el navegador</li>
+          </ul>
+
+          <figure class="frame">
+            <video
+              class="frame-video"
+              src="assets/piano-cs-demo.mp4"
+              poster="assets/04-aciertos.png"
+              autoplay
+              muted
+              loop
+              playsinline
+              controls
+              preload="metadata"
+              aria-label="Vídeo de demostración de piano-cs: se elige Für Elise, se aciertan notas en verde, se falla en rojo y el juego espera hasta que se toca la nota correcta."
+            ></video>
+            <figcaption>
+              10 segundos de la app real: biblioteca, aciertos, fallos y recuperación.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- Cómo se juega -->
+      <section id="como-se-juega" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Cómo se juega</h2>
+            <p>Tres pasos y estás tocando.</p>
+          </div>
+
+          <ol class="steps">
+            <li>
+              <h3>Conecta el piano</h3>
+              <p>
+                Enchúfalo por USB y elige la fuente MIDI en el panel. En Chrome, Edge y Opera el
+                navegador lo detecta directamente; en Safari, Firefox o iPad lo hace el puente
+                local.
+              </p>
+            </li>
+            <li>
+              <h3>Elige una pieza</h3>
+              <p>
+                La biblioteca tiene canciones y ejercicios. Für Elise viene con 2:10 de música,
+                cinco secciones y 905 notas.
+              </p>
+            </li>
+            <li>
+              <h3>Toca</h3>
+              <p>
+                Suenan cuatro pulsos de metrónomo y empieza. El HUD y el teclado en pantalla te
+                dicen qué tecla toca: si aciertas, verde y el juego avanza; si fallas, rojo y te
+                espera.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- La regla del juego -->
+      <section class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>La regla del juego</h2>
+            <p>
+              Sin prisas ni castigos. El reproductor se congela en la nota pendiente hasta que la
+              tocas, así que puedes ir a tu ritmo sin que la nota se salga de la pantalla.
+            </p>
+          </div>
+
+          <div class="rule-grid">
+            <article class="rule-card ok">
+              <img
+                src="assets/04-aciertos.png"
+                alt="Captura de la app: las notas caen, una nota acertada se pinta de verde y la tecla correspondiente también."
+                width="1920"
+                height="1080"
+                loading="lazy"
+              />
+              <div>
+                <h3><span class="dot" aria-hidden="true"></span>Acierta: verde y avanza</h3>
+                <p>
+                  La nota se pinta en verde, suena tu tecla y la pieza continúa. El HUD va marcando
+                  precisión, aciertos y racha.
+                </p>
+              </div>
+            </article>
+
+            <article class="rule-card ko">
+              <img
+                src="assets/05-fallo.png"
+                alt="Captura de la app: una nota fallada se pinta de rojo y el juego se queda esperando."
+                width="1920"
+                height="1080"
+                loading="lazy"
+              />
+              <div>
+                <h3><span class="dot" aria-hidden="true"></span>Falla: rojo y te espera</h3>
+                <p>
+                  La nota se pinta en rojo y el juego sigue esperando. No hay límite de tiempo:
+                  vuelve a intentarlo hasta que salga.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Demo interactiva -->
+      <section id="pruebalo" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Pruébalo ahora</h2>
+            <p>
+              Un teclado de diez teclas y el inicio de Für Elise. Toca la tecla iluminada: el juego
+              no avanza hasta que aciertas.
+            </p>
+          </div>
+
+          <div class="demo" id="demo">
+            <div class="demo-hud">
+              <div><span>Precisión</span><strong data-hud="acc">100%</strong></div>
+              <div><span>Aciertos</span><strong data-hud="hits">0</strong></div>
+              <div><span>Fallos</span><strong data-hud="miss" class="miss">0</strong></div>
+              <div><span>Racha</span><strong data-hud="streak">0</strong></div>
+              <div class="next"><span>Toca</span><strong data-hud="next">—</strong></div>
+            </div>
+
+            <div class="demo-roll">
+              <div class="demo-line" aria-hidden="true"></div>
+              <div class="demo-done" hidden>
+                <strong>¡Pieza completada!</strong>
+                <span class="stars" data-hud="stars" aria-label="Estrellas">★★★</span>
+                <p data-hud="summary"></p>
+                <button type="button" class="btn ghost small" data-action="restart">Repetir</button>
+              </div>
+            </div>
+
+            <div class="demo-keys" role="group" aria-label="Teclado de Do4 a Mi5"></div>
+
+            <div class="demo-foot">
+              <p>
+                Haz clic en la tecla iluminada o pulsa su letra en el teclado de tu ordenador. Si te
+                equivocas, la nota se pone roja y el juego te espera.
+              </p>
+              <div class="demo-actions">
+                <button type="button" class="chip-btn" data-action="sound" aria-pressed="true">
+                  Sonido: sí
+                </button>
+                <button type="button" class="chip-btn" data-action="restart">Reiniciar</button>
+              </div>
+            </div>
+
+            <noscript>
+              <p class="demo-noscript">
+                La demo interactiva necesita JavaScript. Puedes ver la app real en el vídeo de
+                arriba.
+              </p>
+            </noscript>
+          </div>
+        </div>
+      </section>
+
+      <!-- Características -->
+      <section id="caracteristicas" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Todo lo que trae</h2>
+            <p>Pensado para practicar de verdad, no solo para jugar.</p>
+          </div>
+
+          <div class="features">
+            <article class="feature">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="3" width="6" height="9" rx="2" />
+                  <rect x="14" y="8" width="6" height="8" rx="2" />
+                  <path d="M2 21h20" />
+                </svg>
+              </span>
+              <h3>Piano roll en Canvas</h3>
+              <p>Las notas caen por su carril, con un color para cada mano y la línea de golpeo siempre a la vista.</p>
+            </article>
+
+            <article class="feature">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                  <path d="M7.5 5v7M12 5v7M16.5 5v7" />
+                </svg>
+              </span>
+              <h3>Teclado en pantalla</h3>
+              <p>Te dice qué tecla tocar y en qué octava, y se ilumina con cada nota que pulsas.</p>
+            </article>
+
+            <article class="feature">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 6h16M4 12h16M4 18h16" />
+                  <circle cx="9" cy="6" r="2" fill="currentColor" />
+                  <circle cx="15" cy="12" r="2" fill="currentColor" />
+                  <circle cx="10" cy="18" r="2" fill="currentColor" />
+                </svg>
+              </span>
+              <h3>Secciones, manos y velocidad</h3>
+              <p>Practica solo la apertura, solo una mano o a la mitad de velocidad: 50 %, 75 % o 100 %.</p>
+            </article>
+
+            <article class="feature">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+              </span>
+              <h3>Calibración de latencia</h3>
+              <p>Mide el desfase real golpeando al ritmo del metrónomo para que la nota llegue justo a la línea.</p>
+            </article>
+
+            <article class="feature">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 6h9M18 6h2M4 12h3M12 12h8M4 18h11M20 18h0" />
+                  <circle cx="15.5" cy="6" r="2" />
+                  <circle cx="9.5" cy="12" r="2" />
+                  <circle cx="17.5" cy="18" r="2" />
+                </svg>
+              </span>
+              <h3>Ajustes a tu medida</h3>
+              <p>Adelanto de la nota siguiente, tolerancia de octava, notas extra penalizadas y avance automático opcional.</p>
+            </article>
+
+            <article class="feature">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" />
+                  <path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.5a8 8 0 0 1 0 11" />
+                </svg>
+              </span>
+              <h3>Metrónomo y referencia</h3>
+              <p>Activa el metrónomo, el audio de referencia o los dos para saber cómo suena la pieza y mantener el pulso.</p>
+            </article>
+
+            <article class="feature">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8L12 3.5z" />
+                </svg>
+              </span>
+              <h3>Precisión, racha y estrellas</h3>
+              <p>Tu mejor resultado se guarda en el navegador, con las secciones que ya has superado.</p>
+            </article>
+
+            <article class="feature">
+              <span class="ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M10 8.5v7l6-3.5-6-3.5z" />
+                </svg>
+              </span>
+              <h3>Modo simulado</h3>
+              <p>¿Sin piano? La partitura se reproduce sola, con un jitter humano, para ver la pieza en marcha.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- MIDI -->
+      <section id="midi" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Tu piano, tu navegador</h2>
+            <p>Elige la fuente MIDI que mejor te venga. Puedes cambiarla en cualquier momento desde el panel MIDI.</p>
+          </div>
+
+          <div class="midi-grid">
+            <article class="midi-card">
+              <span class="tag">Chrome · Edge · Opera</span>
+              <h3>Web MIDI</h3>
+              <p>El navegador habla directamente con el piano. No hace falta instalar nada.</p>
+            </article>
+
+            <article class="midi-card">
+              <span class="tag">Safari · Firefox · iPad</span>
+              <h3>Puente local</h3>
+              <p>
+                Un proceso Node lee el puerto MIDI del sistema y se lo envía a la app por WebSocket
+                (<code>ws://localhost:8080/midi</code>).
+              </p>
+            </article>
+
+            <article class="midi-card">
+              <span class="tag">Sin piano</span>
+              <h3>Simulado</h3>
+              <p>La partitura se reproduce con un jitter humano para probar el motor o para ver la pieza en marcha.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Repertorio -->
+      <section id="repertorio" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Repertorio</h2>
+            <p>Partituras de dominio público, convertidas al formato de la app.</p>
+          </div>
+
+          <div class="rep-grid">
+            <article class="rep-card">
+              <span class="tag">Canción</span>
+              <h3>Für Elise</h3>
+              <p class="sub">L. van Beethoven — Bagatela nº 25 en La menor (WoO 59)</p>
+              <p>
+                La pieza con la que empieza todo: compás de 3/8, cinco secciones (A · B · A2 · C ·
+                A3) y dos manos.
+              </p>
+              <ul class="meta">
+                <li>2:10</li>
+                <li>♩ = 72</li>
+                <li>905 notas</li>
+                <li>517 derecha · 388 izquierda</li>
+              </ul>
+            </article>
+
+            <article class="rep-card">
+              <span class="tag">Ejercicios</span>
+              <h3>Los cinco dedos en Do</h3>
+              <p class="sub">Posición de la mano</p>
+              <p>
+                Do-Re-Mi-Fa-Sol con los dedos 1-2-3-4-5, subiendo y bajando: primero la mano
+                derecha y después la izquierda. Ya está en la biblioteca, en la categoría de
+                ejercicios.
+              </p>
+            </article>
+          </div>
+
+          <p class="note-small">
+            Für Elise procede del
+            <a href="https://www.mutopiaproject.org/" target="_blank" rel="noopener">Mutopia Project</a>
+            (edición Breitkopf &amp; Härtel, 1888), dominio público. El MIDI original se verifica
+            por sha256 y el chart generado se versiona con la app.
+          </p>
+        </div>
+      </section>
+
+      <!-- Puesta en marcha -->
+      <section id="puesta-en-marcha" class="section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Puesta en marcha</h2>
+            <p>Es una app web hecha con Vue y Vite. Con Node y pnpm, en dos comandos.</p>
+          </div>
+
+          <pre class="code"><code><span class="cmd">pnpm install</span>
+<span class="cmd">pnpm dev</span>      <span class="comment"># http://localhost:5173</span>
+<span class="cmd">pnpm bridge</span>   <span class="comment"># Safari, Firefox o iPad</span></code></pre>
+        </div>
+      </section>
+
+      <!-- Cierre -->
+      <section class="section final">
+        <div class="container">
+          <div class="final-box">
+            <h2>¿Listo para tocar?</h2>
+            <p>Abre la app, elige Für Elise y deja que las notas caigan.</p>
+            <a class="btn primary" href="../">Abrir la app</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="brand">
+          <span class="logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong>piano-cs</strong>
+            <small>Aprende a tocar con tu piano MIDI</small>
+          </span>
+        </div>
+
+        <nav aria-label="Pie">
+          <a href="#como-se-juega">Cómo se juega</a>
+          <a href="#pruebalo">Pruébalo</a>
+          <a href="#repertorio">Repertorio</a>
+          <a href="../">App</a>
+        </nav>
+      </div>
+    </footer>
+
+    <script src="script.js" defer></script>
+  </body>
+</html>

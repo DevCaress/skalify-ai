@@ -96,7 +96,7 @@ function buildChart(spec: ExerciseSpec): SongChart {
           id: `n${String(++counter).padStart(4, '0')}`,
           pitch: block.base + semitone,
           start: round(tick * secondsPerTick),
-          duration: round(ticksPerNote * block.legato * secondsPerTick),
+          duration: round(ticksPerNote * spec.legato * secondsPerTick),
           velocity: spec.velocity,
           hand: block.hand,
           measure: Math.floor(tick / ticksPerMeasure) + 1,

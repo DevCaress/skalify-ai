@@ -59,6 +59,8 @@ export const useGameStore = defineStore('game', () => {
   const midiStatus = ref<MidiStatus>('idle')
   const midiMessage = ref('')
   const devices = ref<MidiDeviceInfo[]>([])
+  /** Tonos pulsados ahora mismo (copia reactiva de `session.held`). */
+  const heldPitches = ref<number[]>([])
   const lastFeedback = ref<{ pitch: number; kind: 'hit' | 'miss'; at: number } | null>(null)
   const bestProgress = ref(getProgress(songs[0]!.id))
 
@@ -238,6 +240,7 @@ export const useGameStore = defineStore('game', () => {
         voices.clear()
       }
     }
+    syncState()
   }
 
   function playUserNote(pitch: number, velocity: number): void {
@@ -311,6 +314,13 @@ export const useGameStore = defineStore('game', () => {
     score.stars = session.stars
     score.progress = session.progress
     score.timingErrorMs = session.averageTimingErrorMs
+    // `session.held` es un Set plano: se copia a una ref para que el teclado en
+    // pantalla refleje al instante las teclas que se pulsan y se sueltan.
+    const held = session.held
+    const current = heldPitches.value
+    if (current.length !== held.size || current.some((pitch) => !held.has(pitch))) {
+      heldPitches.value = [...held]
+    }
   }
 
   function onFinished(): void {
@@ -395,6 +405,7 @@ export const useGameStore = defineStore('game', () => {
     midiMessage,
     devices,
     lastFeedback,
+    heldPitches,
     bestProgress,
     song,
     visibleNotes,
