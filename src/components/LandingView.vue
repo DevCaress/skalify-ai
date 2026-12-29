@@ -4,7 +4,7 @@ import LandingHero from '@/components/LandingHero.vue'
 const emit = defineEmits<{ enter: [] }>()
 
 const base = import.meta.env.BASE_URL
-const videoSrc = `${base}promo/piano-cs-demo.mp4`
+const videoSrc = `${base}piano-cs-demo.mp4`
 const posterSrc = `${base}promo/stills/04-aciertos.webp`
 
 const nav = [
